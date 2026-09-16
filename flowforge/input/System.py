@@ -611,3 +611,40 @@ class System:
     @property
     def gasname(self) -> str:
         return self._gasname
+
+class MultiSystem:
+    def __init__(
+        self,
+        components: Dict[str, Component],
+        sysdicts: Dict,
+        unitdict: Dict[str, str],
+        solid_components: Dict[str, SolidComponent] = {},
+        solid_controllers: Dict[str, Dict[str, dict]] = {},
+        coupled_components: List[Tuple[str, str]] = [],
+        options: Dict[str, bool] = {}
+        ):
+
+        self._prim = sysdicts.get('primary')
+        self._sec = sysdicts.get('secondary')
+        self._tert = sysdicts.get('tertiary')
+        self._order = sysdicts.get('order')
+
+        self._prim_sys = System(components, sysdicts.get('primary'), unitdict, solid_components,
+                                solid_controllers, coupled_components, options)
+        self._sec_sys = System(components, sysdicts.get('primary'), unitdict, solid_components,
+                                solid_controllers, coupled_components, options)
+        self._tert_sys = System(components, sysdicts.get('primary'), unitdict, solid_components,
+                                solid_controllers, coupled_components, options)
+
+    @property
+    def getPrimarySystem(self):
+        return self._prim_sys
+
+    @property
+    def getSecondarySystem(self):
+        return self._sec_sys
+
+    @property
+    def getTertiarySystem(self):
+        return self._tert_sys
+
