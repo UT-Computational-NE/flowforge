@@ -387,6 +387,9 @@ class CartesianCore:
         fluid_map = fluid_core.componentMap
         solid_map = solid_core.componentMap
 
+        # print("FLUID MAP: \n", fluid_map)
+        # print("SOLID MAP: \n", solid_map)
+
         assert len(fluid_map) == len(solid_map)
         assert all(len(fluid_row) == len(solid_row) for fluid_row, solid_row in zip(fluid_map, solid_map))
 
@@ -396,21 +399,33 @@ class CartesianCore:
         for fluid_row, solid_row in zip(fluid_map, solid_map):
             coupled_row = []
             for fluid_elem, solid_elem in zip(fluid_row, solid_row):
-                coupled_row.append(f"c_f{fluid_elem}_s{solid_elem}")
-                coupled_component_mapping[(fluid_elem, solid_elem)] = f"c_f{fluid_elem}_s{solid_elem}"
+                if fluid_elem is None or solid_elem is None:
+                    assert fluid_elem is None and solid_elem is None
+                    coupled_row.append(None)
+                else:
+                    coupled_row.append(f"c_f{fluid_elem}_s{solid_elem}")
+                    coupled_component_mapping[(fluid_elem, solid_elem)] = f"c_f{fluid_elem}_s{solid_elem}"
             coupled_map.append(coupled_row)
 
         # For each unique pair of components, couple them and add them to a coupled component list
         # (Note that the fluid core is kept unchanged)
         coupled_solid_components = {}
         for (fluid_elem, solid_elem), coupled_elem in coupled_component_mapping.items():
+            if fluid_elem is None or solid_elem is None:
+                assert fluid_elem is None and solid_elem is None
+                continue
             fluid_comp = fluid_core.components[fluid_elem]
             solid_comp = solid_core.components[solid_elem]
             _, coupled_solid_comp = couple(fluid_comp, solid_comp)
             coupled_solid_components[coupled_elem] = coupled_solid_comp
 
+        # print("coupled_solid_components: ", coupled_solid_components)
+        # print("coupled_map: ", coupled_map)
+
+        coupled_map_TEMP = [[i for i in l if i is not None] for l in coupled_map]
+
         # Create the coupled cores
         coupled_fluid_core = deepcopy(fluid_core)
-        coupled_solid_core = SolidComponents.Core(components=coupled_solid_components, component_map=coupled_map)
+        coupled_solid_core = SolidComponents.Core(components=coupled_solid_components, component_map=coupled_map_TEMP)
 
         return coupled_fluid_core, coupled_solid_core
