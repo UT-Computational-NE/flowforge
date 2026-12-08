@@ -563,6 +563,8 @@ class Core(ParallelComponent):
         self._componentTypeCheck(components)
         self._geometryCheck(components, component_map)
 
+        component_map = self._fill_map(component_map, ["0"], "center")
+
         super().__init__(components, component_map)
 
     @property
@@ -659,6 +661,74 @@ class Core(ParallelComponent):
         """
         super()._convertUnits(uc)
         self.coreHeight *= uc.lengthConversion
+
+    @staticmethod
+    def _fill_map(
+        channel_map: List[List[str]], non_channels: List[str], map_alignment: Alignment
+    ) -> List[List[Optional[str]]]:
+        """Fill a Cartesian core map with components based on specified alignment.
+        This method takes a rectangular channel map and fills it with components,
+        handling alignment options (left, right, or center). The alignment determines
+        how components are positioned when rows have varying lengths.
+        Parameters
+        ----------
+        channel_map : List[List[int]]
+            The rectangular core map to fill with component identifiers
+        non_channels : List[str]
+            The list of identifiers that should not be treated as components
+        map_alignment : Alignment
+            The horizontal alignment strategy for the map ("left", "right", or "center")
+        Returns
+        -------
+        List[List[Optional[str]]]
+            The filled Cartesian core map with None values for positions without components
+        Raises
+        ------
+        ValueError
+            If the map alignment is not one of the supported options
+        """
+
+        def default_map(channel_map: List[List[str]]) -> List[List[None]]:
+            num_rows = len(channel_map)
+            max_cols = max(len(row) for row in channel_map)
+            return [[None for _ in range(max_cols)] for _ in range(num_rows)]
+
+        def center_fill(channel_map: List[List[int]], non_channels: List[str]) -> None:
+            filled_map = default_map(channel_map)
+            for row_index, row in enumerate(channel_map):
+                row_length = len(row)
+                offset = (len(filled_map[row_index]) - row_length) // 2
+                for col_index, value in enumerate(row):
+                    if value not in non_channels:
+                        filled_map[row_index][col_index + offset] = value
+            return filled_map
+
+        def left_fill(channel_map: List[List[int]], non_channels: List[str]) -> None:
+            filled_map = default_map(channel_map)
+            for row_index, row in enumerate(channel_map):
+                for col_index, value in enumerate(row):
+                    if value not in non_channels:
+                        filled_map[row_index][col_index] = value
+            return filled_map
+
+        def right_fill(channel_map: List[List[int]], non_channels: List[str]) -> None:
+            filled_map = default_map(channel_map)
+            for row_index, row in enumerate(channel_map):
+                for col_index, value in enumerate(reversed(row)):
+                    if value not in non_channels:
+                        filled_map[row_index][-col_index - 1] = value
+            return filled_map
+
+        if map_alignment == "center":
+            filled_map = center_fill(channel_map, non_channels)
+        elif map_alignment == "right":
+            filled_map = right_fill(channel_map, non_channels)
+        elif map_alignment == "left":
+            filled_map = left_fill(channel_map, non_channels)
+        else:
+            raise ValueError(f"Invalid map alignment: {map_alignment}. Must be 'left', 'right', or 'center'.")
+
+        return filled_map
 
 
 solid_component_list["core"] = Core

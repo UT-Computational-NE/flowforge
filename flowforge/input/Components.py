@@ -1802,7 +1802,7 @@ class CartCore(Core):
         non_channels: Optional[List[str]] = None,
         y_pitch: Optional[float] = None,
         map_alignment: Optional[Alignment] = "center",
-        fill_map: bool = False,
+        fill_map: bool = True,
         # Solid Mesh Specifications
         solid: Optional[str] = None,
         solid_component_type: Optional[str] = None,
