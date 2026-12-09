@@ -549,6 +549,8 @@ class Core(ParallelComponent):
         number of axial cells in the core
     """
 
+    Alignment: TypeAlias = Literal["right", "left", "center"]
+
     def __init__(
         self,
         components: Dict[str, Union[Component, SerialComponent]],
