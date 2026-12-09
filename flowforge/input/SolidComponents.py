@@ -480,11 +480,11 @@ class ParallelComponent:
 
     @property
     def volume(self) -> float:
-        return sum(sum(self.components[name].volume for name in row) for row in self.componentMap)
+        return sum(sum(self.components[name].volume for name in row if name is not None) for row in self.componentMap)
 
     @property
     def nCells(self) -> int:
-        return sum(sum(self.components[name].nCells for name in row) for row in self.componentMap)
+        return sum(sum(self.components[name].nCells for name in row if name is not None) for row in self.componentMap)
 
     def baseComponents(self) -> List[Component]:
         """
