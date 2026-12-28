@@ -611,3 +611,55 @@ class System:
     @property
     def gasname(self) -> str:
         return self._gasname
+
+class MultiSystem:
+    """
+    The loops of a multi-loop input (primary, secondary and optionally tertiary), each built as its own
+    System from the shared components
+    """
+    def __init__(
+        self,
+        components: Dict[str, Component],
+        sysdicts: Dict,
+        unitdict: Dict[str, str],
+        solid_components: Dict[str, SolidComponent] = {},
+        solid_controllers: Dict[str, Dict[str, dict]] = {},
+        coupled_components: List[Tuple[str, str]] = [],
+        options: Dict[str, bool] = {}
+        ):
+
+        self._prim = sysdicts.get('primary')
+        self._sec = sysdicts.get('secondary')
+        self._tert = sysdicts.get('tertiary')
+        self._order = sysdicts.get('order')
+
+        def build(sysdict):
+            if sysdict is None:
+                return None
+            return System(components, sysdict, unitdict, solid_components,
+                          solid_controllers, coupled_components, options)
+
+        # System deep-copies the components it uses, so a component name used in
+        # more than one loop still gives each loop its own component instance.
+        self._prim_sys = build(self._prim)
+        self._sec_sys = build(self._sec)
+        self._tert_sys = build(self._tert)
+
+    @property
+    def systems(self) -> List[System]:
+        """
+        Returns the systems that are defined, in order: primary, secondary, tertiary
+        """
+        return [s for s in (self._prim_sys, self._sec_sys, self._tert_sys) if s is not None]
+
+    @property
+    def getPrimarySystem(self):
+        return self._prim_sys
+
+    @property
+    def getSecondarySystem(self):
+        return self._sec_sys
+
+    @property
+    def getTertiarySystem(self):
+        return self._tert_sys
