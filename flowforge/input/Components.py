@@ -2556,9 +2556,13 @@ class TubeHX(Component):
         **kwargs
         ) -> None:
         super().__init__()
+        if cross_section_name != "circular":
+            raise NotImplementedError("TubeHX only supports a circular cross section")
+        self._tag = tag
         self._L = L
         self._Rtube = R_tube
-        self._Dh = (2*R_tube)
+        self._ntubes = n_tubes
+        self._Dh = 2*R_tube
         self._mdotin = mdot_in
         self._Pout = Pout
         self._hin = hin
@@ -2687,6 +2691,9 @@ class ShellHX(Component):
         **kwargs
         ) -> None:
         super().__init__()
+        if cross_section_name != "circular":
+            raise NotImplementedError("ShellHX only supports a circular cross section")
+        self._tag = tag
         self._L = L
         self._Rshell = R_shell
         self._Rtube = R_tube
@@ -2768,7 +2775,8 @@ class ShellHX(Component):
 component_list["shell"] = ShellHX
 
 class UBendHX(SerialComponents):
-    """A heat exchanger based on SerialComponents, with an odd number of components. The even indices are tubes, odd indices are U-bend
+    """A heat exchanger based on SerialComponents, with an odd number of components.
+    The even indices are tubes, odd indices are U-bend
 
     Parameters
     ----------
@@ -2857,6 +2865,7 @@ class UBendHX(SerialComponents):
         self, inlet: Tuple[float, float, float]
     ) -> Tuple[Tuple[float, float, float], Tuple[float, float, float], float, float, float, float, float]:
         outlet = self.getOutlet(inlet)
-        return [inlet, outlet, self._Rtube, (2*self._Rtube + 0.5*self._L_bend), self._L_axial, self._theta, self._alpha]
+        return [inlet, outlet, self._tube_radius, (2*self._tube_radius + 0.5*self._L_bend), self._L_axial,
+                self._theta, self._alpha]
 
 component_list["u_bend_hx"] = UBendHX

@@ -613,6 +613,10 @@ class System:
         return self._gasname
 
 class MultiSystem:
+    """
+    The loops of a multi-loop input (primary, secondary and optionally tertiary), each built as its own
+    System from the shared components
+    """
     def __init__(
         self,
         components: Dict[str, Component],
@@ -659,4 +663,3 @@ class MultiSystem:
     @property
     def getTertiarySystem(self):
         return self._tert_sys
-
