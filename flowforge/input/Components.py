@@ -2598,8 +2598,8 @@ class TubeHX(Component):
         return self._costh
 
     @property
-    def r_shell(self) -> float:
-        return self._Rshell
+    # def r_shell(self) -> float:
+    #     return self._Rshell
 
     @property
     def r_tube(self) -> float:
@@ -2622,8 +2622,8 @@ class TubeHX(Component):
         return [inlet, outlet, self._Rtube, self._Rtube, self._L, self._theta, self._alpha]
 
     def getVTKMesh(self, inlet: Tuple[float, float, float]) -> VTKMesh:
-        return genUniformAnnulus(
-            self._L, self._Rtube, self._Rshell, resolution=self._res, naxial_layers=self._n, **self._kwargs
+        return genUniformCylinder(
+            self._L, self._Rtube, resolution=self._res, naxial_layers=self._n, **self._kwargs
         ).translate(inlet[0], inlet[1], inlet[2], self._theta, self._alpha)
 
     def _convertUnits(self, uc: UnitConverter) -> None:
